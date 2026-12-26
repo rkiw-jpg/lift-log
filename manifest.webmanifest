@@ -1,0 +1,10 @@
+{
+  "name": "Workout Log",
+  "short_name": "Workouts",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ece4dc",
+  "theme_color": "#ece4dc",
+  "icons": [{ "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+}
