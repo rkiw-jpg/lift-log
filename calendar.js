@@ -111,11 +111,6 @@ function dayDetails(date) {
         button("Fix weights", "small grow", () => fixLog(log)),
         button("Delete", "small grow warn", () => deleteLog(log))))),
     button("+ Add workout", "button primary wide spaced", () => addWorkout(date)),
-    !cardio || !rest
-      ? el("div", { class: "pair spaced" },
-          cardio ? null : button("Add cardio", "button soft", () => toggleCardio(date)),
-          rest ? null : button("Mark rest day", "button soft", () => toggleRest(date)))
-      : null,
   ];
 }
 

@@ -18,6 +18,11 @@ const blank = () => ({ cards: [], logs: {}, drafts: {}, cardio: {}, rest: {}, op
 const app = document.getElementById("app");
 const toast = document.getElementById("toast");
 let data = load();
+for (const marked of [data.cardio, data.rest]) {
+  for (const key of Object.keys(marked)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) delete marked[key];
+  }
+}
 let screen = data.past ? "past" : data.open ? "card" : "home";
 let editing = false;
 let toastTimer;
@@ -319,8 +324,8 @@ function homeView() {
       el("div", {}, el("p", { class: "muted" }, long), el("h1", {}, "Today")),
       el("button", { type: "button", class: "button soft", onclick: () => openCalendar() }, icon("calendar"), "Calendar")),
     el("div", { class: "pair today" },
-      toggle(!!data.cardio[date], "Cardio done", toggleCardio),
-      toggle(!!data.rest[date], "Rest day", toggleRest)),
+      toggle(!!data.cardio[date], "Cardio done", () => toggleCardio()),
+      toggle(!!data.rest[date], "Rest day", () => toggleRest())),
   ];
 
   if (!data.cards.length) {
