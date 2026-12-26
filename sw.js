@@ -1,8 +1,8 @@
 /* Offline support. With a connection the newest files are used; without one
    (or with a very weak signal) the copy saved on the phone opens instead.
    This never touches her workout data. */
-const CACHE = "creamlift-shell-v2"; // unique to this app
-const FILES = ["./", "index.html", "styles.css", "app.js", "calendar.js", "manifest.webmanifest", "apple-touch-icon.png"];
+const CACHE = "creamlift-shell-v3"; // unique to this app
+const FILES = ["./", "index.html", "styles.css", "app.js", "calendar.js", "progress.js", "manifest.webmanifest", "apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE)

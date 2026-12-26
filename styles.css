@@ -223,9 +223,9 @@ h1 + .muted + .manage { margin-top: 16px; }
 .backup { margin-top: 36px; text-align: center; }
 .backup p { font-size: 15px; }
 
-/* Home header */
-.home-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.home-head .button { display: flex; align-items: center; gap: 8px; }
+/* Home page links */
+.pages { margin-top: 16px; }
+.pages .button { display: flex; align-items: center; justify-content: center; gap: 8px; }
 
 /* Calendar */
 :root { --cardio: #a8452f; --rest: #4f6680; }
@@ -255,3 +255,17 @@ h1 + .muted + .manage { margin-top: 16px; }
 .entries strong { flex: none; font-size: 19px; }
 .pair > :only-child { grid-column: 1 / -1; }
 #toast { pointer-events: none; }
+
+/* Progress */
+.tabs { margin: 16px 0; }
+.tabs .chosen { background: var(--accent); color: var(--on-accent); }
+.stats { margin: 14px 0; }
+.stat { display: flex; flex-direction: column; padding: 12px 14px; border-radius: 18px; background: var(--field); border: 1px solid var(--edge); }
+.stat strong { font-family: ui-serif, "New York", Georgia, serif; font-size: 28px; font-weight: 500; }
+.stat small { font-size: 14px; }
+.readout { font-size: 15px; font-weight: 600; }
+.plot { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.plot text { fill: var(--muted); font-size: 12px; }
+.plot .grid-line { stroke: var(--muted); stroke-opacity: 0.22; stroke-width: 1; }
+.plot .series { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.plot .dot { fill: var(--accent); stroke: var(--solid); stroke-width: 2; }

@@ -8,6 +8,7 @@ const ICONS = {
   lift: '<path d="M2 12h2M20 12h2M9 12h6"/><rect x="4" y="6" width="5" height="12" rx="1.5" fill="currentColor"/><rect x="15" y="6" width="5" height="12" rx="1.5" fill="currentColor"/>',
   cardio: '<path d="M12 20S3.5 15 3.5 9.2A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8.5 2.2C20.5 15 12 20 12 20Z"/>',
   rest: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>',
+  chart: '<path d="M4 4v16h16M8 15l3.5-4 3 2.5L20 7"/>',
   calendar: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
 };
 
@@ -102,16 +103,22 @@ function dayDetails(date) {
     !rest && !cardio && !logs.length ? el("p", { class: "muted" }, "Nothing logged.") : null,
     rest ? simple("rest", "Rest day", () => removeMark("rest", date)) : null,
     cardio ? simple("cardio", "Cardio", () => removeMark("cardio", date)) : null,
-    ...logs.map((log) => el("section", { class: "glass manage" },
-      el("h2", {}, log.cardName),
-      el("ul", { class: "entries" }, ...log.entries.map((e) => el("li", {},
-        el("span", {}, e.name, el("small", { class: "muted" }, e.sets + " × " + e.reps)),
-        el("strong", {}, e.weight === null ? "—" : e.weight + " lb")))),
-      el("div", { class: "tools" },
-        button("Fix weights", "small grow", () => fixLog(log)),
-        button("Delete", "small grow warn", () => deleteLog(log))))),
+    ...logs.map((log) => logSection(log)),
     button("+ Add workout", "button primary wide spaced", () => addWorkout(date)),
   ];
+}
+
+// A saved workout with its Fix and Delete buttons. "from" is the page to return to.
+function logSection(log, from = "calendar") {
+  return el("section", { class: "glass manage" },
+    el("h2", {}, log.cardName),
+    from === "progress" ? el("p", { class: "muted" }, nice(log.date)) : null,
+    el("ul", { class: "entries" }, ...log.entries.map((e) => el("li", {},
+      el("span", {}, e.name, el("small", { class: "muted" }, e.sets + " × " + e.reps)),
+      el("strong", {}, e.weight === null ? "—" : e.weight + " lb")))),
+    el("div", { class: "tools" },
+      button("Fix weights", "small grow", () => fixLog(log, from)),
+      button("Delete", "small grow warn", () => deleteLog(log))));
 }
 
 async function removeMark(kind, date) {
@@ -162,8 +169,8 @@ async function addWorkout(date) {
 }
 
 // Fixing works on that day's own copy, so it still works after a card is renamed or deleted.
-function fixLog(log) {
-  startEntry({ date: log.date, cardId: log.cardId, cardName: log.cardName,
+function fixLog(log, from = "calendar") {
+  startEntry({ from, date: log.date, cardId: log.cardId, cardName: log.cardName,
     entries: log.entries.map((e) => ({ ...e, weight: e.weight === null ? "" : String(e.weight) })) });
 }
 
@@ -173,10 +180,16 @@ function startEntry(entry) {
   go("past");
 }
 
+// Go back to the page the entry was opened from.
+function returnFrom(from, date) {
+  if (from === "progress") go("progress");
+  else openCalendar(date);
+}
+
 function leaveEntry() {
-  const date = data.past.date;
+  const { from, date } = data.past;
   data.past = null;
-  openCalendar(date);
+  returnFrom(from, date);
 }
 
 function pastView() {
@@ -211,11 +224,12 @@ async function saveEntry() {
 
   const key = date + "|" + cardId;
   const before = JSON.stringify(data);
+  const bests = newBests(entries);
   delete data.rest[date];
   if (date === todayKey()) delete data.drafts[cardId];
   data.logs[key] = { date, cardId, cardName, savedAt: new Date().toISOString(), entries };
   data.past = null;
   if (!persist()) { data = JSON.parse(before); return; }
-  openCalendar(date);
-  say("Saved for " + nice(date));
+  returnFrom(past.from, date);
+  sayAfterSave(bests, "Saved for " + nice(date));
 }

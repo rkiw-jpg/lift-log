@@ -96,11 +96,11 @@ function el(tag, props = {}, ...children) {
 const button = (text, cls, onclick, props = {}) =>
   el("button", { type: "button", class: cls, onclick, ...props }, text);
 
-function say(message) {
+function say(message, time = 2600) {
   toast.textContent = message;
   toast.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toast.hidden = true; }, 2600);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, time);
 }
 
 // A pop-up with optional text boxes. Resolves to the typed values, or null if cancelled.
@@ -320,9 +320,11 @@ function homeView() {
     button((on ? "✓ " : "") + label, "button soft", action, { "aria-pressed": String(on) });
 
   const head = [
-    el("div", { class: "home-head" },
-      el("div", {}, el("p", { class: "muted" }, long), el("h1", {}, "Today")),
-      el("button", { type: "button", class: "button soft", onclick: () => openCalendar() }, icon("calendar"), "Calendar")),
+    el("p", { class: "muted" }, long),
+    el("h1", {}, "Today"),
+    el("div", { class: "pair pages" },
+      el("button", { type: "button", class: "button soft", onclick: () => openCalendar() }, icon("calendar"), "Calendar"),
+      el("button", { type: "button", class: "button soft", onclick: openProgress }, icon("chart"), "Progress")),
     el("div", { class: "pair today" },
       toggle(!!data.cardio[date], "Cardio done", () => toggleCardio()),
       toggle(!!data.rest[date], "Rest day", () => toggleRest())),
@@ -435,6 +437,7 @@ async function save(card) {
 
   // Exercises deleted from the plan since the earlier save today stay in today's log.
   const removed = (old?.entries || []).filter((e) => !card.exercises.some((x) => x.id === e.exerciseId));
+  const bests = newBests(entries);
   delete data.rest[date];
   data.logs[key] = { date, cardId: card.id, cardName: card.name, savedAt: new Date().toISOString(),
     entries: [...entries, ...removed] };
@@ -445,7 +448,7 @@ async function save(card) {
     return;
   }
   render();
-  say(old ? "Today’s workout updated" : "Workout saved");
+  sayAfterSave(bests, old ? "Today’s workout updated" : "Workout saved");
 }
 
 /* ---------- Editing exercises ---------- */
@@ -517,7 +520,7 @@ function render() {
   if ((screen === "card" && !card) || (screen === "past" && !data.past)) { screen = "home"; data.open = null; }
   if (screen === "calendar" && !calMonth) screen = "home";
   shownDay = todayKey();
-  const views = { home: homeView, card: () => cardView(card), calendar: calendarView, past: pastView };
+  const views = { home: homeView, card: () => cardView(card), calendar: calendarView, past: pastView, progress: progressView };
   app.replaceChildren(...views[screen]().filter(Boolean));
 }
 
